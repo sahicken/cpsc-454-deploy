@@ -13,8 +13,8 @@ This repository deploys the frontend (Next.js) and backend (FastAPI + MongoDB) t
 ## Directory Structure
 
 ```
-├── frontend/                 # Git submodule: cpsc454_frontend
-├── backend/                  # Git submodule: cpsc454backend
+├── frontend/                 # Git submodule: cpsc-454-frontend (pinned)
+├── backend/                  # Git submodule: cpsc-454-backend (pinned)
 ├── terraform/
 │   ├── main.tf              # Root config (modules + resources)
 │   ├── variables.tf         # Input variables
@@ -281,5 +281,5 @@ docker ps  # Verify MongoDB container is running
 
 See individual repos for frontend and backend documentation:
 
-- Frontend: [cpsc454_frontend](https://github.com/khoado1/cpsc454_frontend)
-- Backend: [cpsc454backend](https://github.com/khoado1/cpsc454backend)
+- Frontend: [cpsc-454-frontend](https://github.com/sahicken/cpsc-454-frontend)
+- Backend: [cpsc-454-backend](https://github.com/sahicken/cpsc-454-backend)
