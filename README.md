@@ -195,6 +195,17 @@ git push origin main
 
 This automatically triggers Cloud Build, which rebuilds and redeploys the images.
 
+## Syncing Backend/Frontend Changes
+
+`backend/` and `frontend/` are hard forks we own (`sahicken/cpsc-454-backend`, `sahicken/cpsc-454-frontend`); they no longer track upstream. Work happens in those repos, then deploy is bumped to match:
+
+```bash
+deploy/sync-submodules.sh --commit   # fetch latest main of both repos and commit new pins
+git push
+```
+
+Cloud Build deploys exactly the commits pinned here.
+
 ## Database Initialization
 
 MongoDB runs on a separate VM with default credentials (`admin` / `changeme`). Staging keeps all GCE instances on `e2-micro` by default so you can deploy cheaply; raise machine types later only when you actually need more headroom.
