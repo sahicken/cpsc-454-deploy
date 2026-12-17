@@ -1,0 +1,51 @@
+name: Sync submodule pins
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # daily
+  workflow_dispatch:
+  repository_dispatch:
+    types: [app-updated]     # optional: app repos can ping this on push to main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Bump backend/frontend to latest main
+        run: |
+          git submodule update --remote backend frontend
+          git submodule status backend frontend
+
+      - name: Open or update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet -- backend frontend; then
+            echo "Pins already up to date."
+            exit 0
+          fi
+          BACK=$(git -C backend rev-parse --short HEAD)
+          FRONT=$(git -C frontend rev-parse --short HEAD)
+          BRANCH=bot/sync-submodules
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add backend frontend
+          git commit -m "chore: bump submodule pins (backend $BACK, frontend $FRONT)"
+          git push --force origin "$BRANCH"
+          BODY="Automated bump: backend \`$BACK\`, frontend \`$FRONT\`."
+          if gh pr view "$BRANCH" >/dev/null 2>&1; then
+            gh pr edit "$BRANCH" --body "$BODY"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" \
+              --title "chore: sync submodule pins" --body "$BODY"
+          fi

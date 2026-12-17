@@ -204,6 +204,8 @@ deploy/sync-submodules.sh --commit   # fetch latest main of both repos and commi
 git push
 ```
 
+A GitHub Action (`.github/workflows/sync-submodules.yml`) does the same daily and on demand (Actions tab → *Sync submodule pins* → Run workflow), opening a PR on `bot/sync-submodules`. It needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** enabled.
+
 Cloud Build deploys exactly the commits pinned here.
 
 ## Database Initialization
