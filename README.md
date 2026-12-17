@@ -13,8 +13,8 @@ This repository deploys the frontend (Next.js) and backend (FastAPI + MongoDB) t
 ## Directory Structure
 
 ```
-├── frontend/                 # Git submodule: cpsc454_frontend
-├── backend/                  # Git submodule: cpsc454backend
+├── frontend/                 # Git submodule: cpsc-454-frontend (pinned)
+├── backend/                  # Git submodule: cpsc-454-backend (pinned)
 ├── terraform/
 │   ├── main.tf              # Root config (modules + resources)
 │   ├── variables.tf         # Input variables
@@ -195,6 +195,19 @@ git push origin main
 
 This automatically triggers Cloud Build, which rebuilds and redeploys the images.
 
+## Syncing Backend/Frontend Changes
+
+`backend/` and `frontend/` are hard forks we own (`sahicken/cpsc-454-backend`, `sahicken/cpsc-454-frontend`); they no longer track upstream. Work happens in those repos, then deploy is bumped to match:
+
+```bash
+deploy/sync-submodules.sh --commit   # fetch latest main of both repos and commit new pins
+git push
+```
+
+A GitHub Action (`.github/workflows/sync-submodules.yml`) does the same daily and on demand (Actions tab → *Sync submodule pins* → Run workflow), opening a PR on `bot/sync-submodules`. It needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** enabled.
+
+Cloud Build deploys exactly the commits pinned here.
+
 ## Database Initialization
 
 MongoDB runs on a separate VM with default credentials (`admin` / `changeme`). Staging keeps all GCE instances on `e2-micro` by default so you can deploy cheaply; raise machine types later only when you actually need more headroom.
@@ -281,5 +294,5 @@ docker ps  # Verify MongoDB container is running
 
 See individual repos for frontend and backend documentation:
 
-- Frontend: [cpsc454_frontend](https://github.com/khoado1/cpsc454_frontend)
-- Backend: [cpsc454backend](https://github.com/khoado1/cpsc454backend)
+- Frontend: [cpsc-454-frontend](https://github.com/sahicken/cpsc-454-frontend)
+- Backend: [cpsc-454-backend](https://github.com/sahicken/cpsc-454-backend)
